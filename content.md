@@ -91,6 +91,7 @@ One approach would be to diligently log temperature versus sales for some period
 | 76              | 422   |
 | 73              | 366   |
 | 65              | 383   |
+{: .bleed-full }
 
 Then we could make a plot of our data:
 
@@ -147,7 +148,7 @@ This is a method called "least squares." The way I found the best fit line was:
 
 In this approach, the sum of the squares is called the **loss function**: it represents how far away from the data the model is. We played around by trial and error until we minimized the loss. If we run the least squares method for the ice cream stand data, we get:
 
-`y = 6x + 60`
+`y = 6x - 60`
 
 It's somewhere between the two eyeballed lines:
 
@@ -157,16 +158,16 @@ So far we've:
 - collected some data: input/output pairs.
 - generalized a model (above) into which we can plug any input to predict a corresponding output.
 
-Let's use it. Plug a temperature of 0 degrees into `y = 6x + 60`.
+Let's use it. Plug a temperature of 50 degrees into `y = 6x - 60`.
 
-- How many sales does our model predict when the temperature is 0 degrees?
-- 60
-  - Yes! `6 * 0 + 60 = 60`, so the model predicts 60 sales at 0 degrees.
+- How many sales does our model predict when the temperature is 50 degrees?
+- 240
+  - Yes! `6 * 50 - 60 = 240`, so the model predicts 240 sales at 50 degrees.
 - any
-  - Not quite. Replace `x` with 0 in `y = 6x + 60` and work out `y`.
-{: .free_text_number #zero_degrees title="Predicting at 0 degrees" points="1" answer="1" }
+  - Not quite. Replace `x` with 50 in `y = 6x - 60` and work out `y`.
+{: .free_text_number #zero_degrees title="Predicting at 50 degrees" points="1" answer="1" }
 
-How about -20 degrees? The model says `6 * -20 + 60 = -60` sales, which is impossible. The formula gives us an answer for any input, whether or not the answer means anything.
+How about 0 degrees? The model says `6 * 0 - 60 = -60` sales, which is impossible. The formula gives us an answer for any input, whether or not the answer means anything.
 
 #### Hallucinations
 
@@ -291,7 +292,7 @@ And our three takeaways still apply. More data still helps. Nobody can tell you 
 
 - Why is it important to limit predictions to the range of training data?
 - Models always perform better with extreme data values.
-  - Not quite. Our line predicted negative ice cream sales at -20 degrees, which is outside the range of the data that the line was fit to.
+  - Not quite. Our line predicted negative ice cream sales at 0 degrees, which is outside the range of the data that the line was fit to.
 - Predictions outside the training range may be inaccurate or misleading.
   - Yes! The model was fit to the data inside that range, and there's no data to guide its predictions outside it.
 - To reduce computation time during prediction.
