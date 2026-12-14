@@ -6,11 +6,9 @@
 
 ## Overview
 
-One of the objectives of this lesson is to provide future developers, managers, and leaders with a foundational understanding of artificial intelligence (AI), one of the most transformative technologies of our time.
+For the last two decades, the kind of technology ["eating the world"](https://a16z.com/why-software-is-eating-the-world/) was internet-based apps like Instagram and Airbnb. So we set out to learn how to build that kind of software.
 
-For the last two decades, the kind of technology ["eating the world"](https://a16z.com/why-software-is-eating-the-world/) was internet-based, CRUD apps like Instagram and Airbnb. So we set out to learn how to build that kind of software.
-
-That is still most of what this course teaches. But in the last few years, artificial intelligence and machine learning (ML) have joined it. Developers now build applications on top of powerful AI models, such as the ones behind [ChatGPT](https://chatgpt.com/) and [Claude](https://claude.ai/), and more and more new software has a model somewhere inside it.
+That is still most of what this course teaches. But in the last few years, artificial intelligence (AI) and machine learning (ML) have joined it. Developers now build applications on top of powerful AI models, such as the ones behind [ChatGPT](https://chatgpt.com/) and [Claude](https://claude.ai/), and more and more new software has a model somewhere inside it.
 
 ## AI for Developers
 
@@ -34,9 +32,13 @@ You give it a chunk of text, say `The best thing about AI is its ability to`, an
 
 One token isn't a sentence. To get a sentence, we take the prompt plus the token that the model just produced, give all of it back to the model, and ask again, and then again. To write a paragraph, that loop runs a few hundred times, and each time adds one more token to the end.
 
-Also, the model doesn't pick the next token itself. It produces a **probability for every token that could come next**, across its entire vocabulary, and then the program that runs the model chooses among them.
+Also, what the model produces is not one token. It is a **probability for every token that could come next**, across its entire vocabulary, and the program that runs the model then chooses among them.
 
-It chooses with a bit of randomness: the likely tokens usually win, but not always. That is why asking the same question twice gives two differently worded answers. Nothing is broken; a slightly different token was picked early on, and the tokens after it followed from that one.
+Here is one pass of the loop, with the likeliest next tokens for our prompt:
+
+![A loop: the text so far goes into the model, the model gives a probability for every token, and the program chooses one token and adds it to the end of the text](/assets/token-loop.png)
+
+The program chooses with a bit of randomness: the likely tokens usually win, but not always. That is why asking the same question twice gives two differently worded answers. Nothing is broken; a slightly different token was picked early on, and the tokens after it followed from that one.
 
 ### Context
 
@@ -63,13 +65,13 @@ Two later developments use the same loop:
 - **Reasoning.** Newer models are trained to write out their working before they answer, the way you might on scratch paper: try an approach, check it, back up, try another. That working is more tokens, generated before the ones you see. It costs time and money, and it makes the models much better at math, logic, and code. When you use these models from your own programs, you'll get to choose how much reasoning effort to spend.
 - **Tools.** A model can only produce text. But the program running the model can watch for text in a special format that means "search the web for this" or "run this code," do it, and add the result to the context. The model then continues with that new information. A model working in a loop with tools like these is called an **agent**, and this is how AI products look things up, edit files, and test their own work.
 
-You're probably asking, where do the probabilities come from? How can GPT predict which word is most likely to follow an arbitrary chunk of text?
+All of this starts from the probabilities that the model produces for the next token. You're probably asking, where do the probabilities come from? How can GPT predict which word is most likely to follow an arbitrary chunk of text?
 
 Let's delve into some theory for a bit. Prepare yourself for some math.
 
 ## How AI Models Work
 
-### What is a "Model"
+### What is a "Model"?
 
 There are many common definitions:
 - A person who wears and displays clothing — a fashion model.
@@ -95,21 +97,21 @@ One approach would be to diligently log temperature versus sales for some period
 
 Then we could make a plot of our data:
 
-![A scatter plot of five observations of temperature against ice cream sales](/assets/ice-cream-plot-1.png)
+![A scatter plot of the five observations in the table: temperature against ice cream sales](/assets/ice-cream-five-observations.png)
 
 It's not too useful yet. But let's keep diligently collecting observations:
 
-![The same scatter plot with many more observations added](/assets/ice-cream-plot-2.png)
+![The same scatter plot with ten more observations](/assets/ice-cream-more-observations.png)
 
 And eventually, a pattern starts to emerge:
 
-![The scatter plot with enough observations that an upward trend is visible](/assets/ice-cream-plot-3.png)
+![The scatter plot with 40 observations, which rise from about 180 sales at 41 degrees to about 550 at 99 degrees](/assets/ice-cream-pattern.png)
 
 Let's say that next week the forecast is 50 degrees. I want to predict how much ice cream will be consumed, so I can buy the right amount. I could just sorta eyeball it, but to make more systematic predictions...
 
 I could draw a line that approximates the data:
 
-![The scatter plot with a straight line drawn through the middle of the points](/assets/ice-cream-plot-4.png)
+![The 40 observations with a straight line, labelled "my line", drawn through the middle of them](/assets/ice-cream-my-line.png)
 
 Recall that we can describe a line with an equation of the form:
 
@@ -119,7 +121,7 @@ Where `m` is the slope of the line and `b` is where the line crosses the y axis 
 
 This line that I drew:
 
-![The scatter plot with my eyeballed line drawn through it](/assets/ice-cream-plot-5.png)
+![The same line, now labelled "my line: y = 7x - 140"](/assets/ice-cream-my-line-formula.png)
 
 Is described by:
 
@@ -131,13 +133,13 @@ Where y is ice cream sales and x is degrees Fahrenheit. This formula is a *model
 
 But, someone else might eyeball the line differently:
 
-![The same scatter plot with a second, differently sloped line drawn through it](/assets/ice-cream-plot-6.png)
+![The observations with two lines: my line, y = 7x - 140, and someone else's line, y = 5x + 20, which is less steep](/assets/ice-cream-two-lines.png)
 
 Is there a way to decide, objectively, which line is a better model?
 
 One approach is to measure the "error" of each prediction vs the data:
 
-![The scatter plot with vertical segments marking the distance from each point to the line](/assets/ice-cream-plot-7.png)
+![My line with a dashed vertical segment from each observation to the line, marking the error of each prediction](/assets/ice-cream-errors.png)
 
 If we add up all the errors, we can come up with a measure of "fit" (or lack of fit, to be precise). Another common approach is to square the errors before adding them up. This approach gives extreme outliers more influence over fit. [Let's play around with this interactive visualization.](https://www.geogebra.org/m/XUkhCJRj) Try checking the first three checkboxes and then playing around with the sliders for `m` and `b` until you find the best possible line. Then you can see how close you got to the "ideal" line by checking the last box.
 
@@ -152,7 +154,9 @@ In this approach, the sum of the squares is called the **loss function**: it rep
 
 It's somewhere between the two eyeballed lines:
 
-![The scatter plot with the least squares line falling between the two eyeballed lines](/assets/ice-cream-plot-8.png)
+![The two lines drawn by eye, dashed, and the least squares line, y = 6x - 60, between them](/assets/ice-cream-three-lines.png)
+
+Fitting a straight line to data in this way is called **linear regression**.
 
 So far we've:
 - collected some data: input/output pairs.
@@ -175,36 +179,38 @@ Predictions made outside of the range of the training data are basically useless
 
 So we should keep collecting more data if we want to make predictions across a wider range of inputs.
 
-![The scatter plot extended with observations across a much wider temperature range](/assets/ice-cream-plot-9.png)
+![Observations from 40 to 130 degrees: sales rise to about 550 near 105 degrees and then fall to about 250 at 128 degrees](/assets/ice-cream-wider-data.png)
 
 Our old model isn't a very good fit anymore:
 
-![The old straight line drawn over the wider dataset, missing most of the points](/assets/ice-cream-plot-10.png)
+![The old line, y = 6x - 60, over the wider data: it follows the observations up to about 105 degrees and then rises far above them](/assets/ice-cream-old-line-wider-data.png)
 
 And "hallucinates" at 125 degrees:
 
-![The old line predicting implausibly high sales at 125 degrees](/assets/ice-cream-plot-11.png)
+![The old line predicting 690 sales at 125 degrees, where the observations are near 330](/assets/ice-cream-old-line-125.png)
+
+#### A new architecture
 
 We could run least squares on the new, larger dataset, but a line is no longer a very good fit:
 
-![A new best fit straight line over the wider dataset, still fitting the curve poorly](/assets/ice-cream-plot-12.png)
+![The best straight line for all the data, which passes above the observations at both ends and below them in the middle](/assets/ice-cream-new-line-wider-data.png)
 
-We might need a new architecture for our model. [Let's try a parabola](https://www.desmos.com/calculator/3ltwect0mc):
+We might need a new **architecture** for our model: a different kind of formula. [Let's try a parabola](https://www.desmos.com/calculator/3ltwect0mc):
 
-![A parabola fitted to the wider dataset, following its curve much more closely](/assets/ice-cream-plot-13.png)
+![A parabola through the wider data, which rises and falls with the observations but misses the peak and both ends](/assets/ice-cream-parabola.png)
 
 Better. But [a third degree polynomial can be made to fit even better](https://www.desmos.com/calculator/wqufjhhj8y):
 
-![A third degree polynomial fitted to the wider dataset, hugging the points closely](/assets/ice-cream-plot-14.png)
+![A third-degree polynomial through the wider data, which follows the observations closely from 40 to 130 degrees](/assets/ice-cream-cubic.png)
 
 This model is something like:
 
 $$
 \Large
-y = -0.001x^3 + x^2 - 52x + 1200
+y = -0.0033x^3 + 0.73x^2 - 45.7x + 1105
 $$
 
-The additional terms of the third-degree polynomial (the new architecture) gave us more flexibility to fit the data. But notice what happened to the parameters: the straight line had 2 of them, and this model has 4 (-0.001, 1, -52, and 1200). The search for the right ones got a lot harder.
+The additional terms of the third-degree polynomial (the new architecture) gave us more flexibility to fit the data. But notice what happened to the parameters: the straight line had 2 of them, and this model has 4 (-0.0033, 0.73, -45.7, and 1105). The search for the right ones got a lot harder.
 
 Linear regression is a 200 year old form of "machine learning." "Machine learning" is where we try to develop a solution by collecting data and **inferring** a pattern, rather than deducing the fundamental theory underlying the phenomenon.
 
@@ -219,20 +225,22 @@ Deduction gives us a formula that we can explain. Inference gives us a formula t
 ### Takeaways from this exercise
 
 #### 1. More data improves the model
-We improve the fit of the model through trial and error: by measuring loss, adjusting weights, measuring again, and so on, until we get close to a minimum. The more times we iterate, the closer we get to the "true" minimum.
-
 Here is what more data does. Each column below trains the same kind of model on ten times more examples than the column to its left. The orange curve is the loss, dropping as the training set grows, and the blue line underneath is the shape the model has learned. With 10,000 examples it has barely found a straight line; with 10,000,000 it has found the actual pattern in the data (the dotted shape).
 
 ![Four columns showing loss falling and the learned shape sharpening as the training set grows from ten thousand to ten million examples](/assets/overfitting-1.png)
+
+We improve the fit of the model through trial and error: by measuring loss, adjusting weights, measuring again, and so on, until we get close to a minimum. The more times we iterate, the closer we get to the "true" minimum.
 
 And here is the search itself. The two axes are two of the model's weights, and the colors are the loss for each combination of them: blue valleys are a good fit, red peaks are a bad one. The red arrows are the path taken while nudging the weights downhill, which is what we were doing by hand with the sliders. We can draw this picture because there are only 2 weights. Real models have billions of them, which can't be drawn.
 
 ![A loss surface plotted over two weights, with red arrows tracing paths downhill into the blue valleys](/assets/overfitting-2.png)
 
 #### 2. The predictions of the model are only useful within the range of the data it was trained on
-Outside, it "hallucinates." More parameters give us more flexibility to fit the data. More parameters without more data can lead to **overfitting**: with enough flexibility, the model stops learning the general pattern and starts memorizing the particular examples it was trained on, passing through every point. It scores very well on the data that it has already seen and badly on anything new, which is the opposite of what we wanted. More data and more parameters also increase the difficulty of iterating to minimize loss.
+Outside, it "hallucinates." More parameters give us more flexibility to fit the data. More parameters without more data can lead to **overfitting**: with enough flexibility, the model stops learning the general pattern and starts memorizing the particular examples it was trained on, passing through every point. It scores very well on the data that it has already seen and badly on anything new, and predicting something new is what we wanted the model for. More data and more parameters also increase the difficulty of iterating to minimize loss.
 
 #### 3. We don't know what the meaning of the parameters is, just that they work
+In our straight line we could still say what `m` means: 6 more sales for each degree. In the third-degree polynomial we can't say what -0.0033 means, and a model with billions of weights is the same. We only know that the weights work, because the loss is low.
+
 When someone "releases a model," that means releasing both the architecture and the weights.
 To fully open source it, you would release the method you used to get there: the training data, the loss function you chose, and so on.
 
@@ -240,7 +248,7 @@ To fully open source it, you would release the method you used to get there: the
 
 Linear regression only works well for input/output data that is numerical. More generalized machine learning techniques have been developed that work for other types of data, for example images, sound clips, and text. Here are two milestones to know by name:
 
-- **The Perceptron**, built by Frank Rosenblatt in 1958 and roughly modeled on a single neuron. It is the ancestor of everything below.
+- **The Perceptron**, built by Frank Rosenblatt in 1958 and roughly modeled on a single neuron. The neural networks that came later, the Transformer included, build on it.
 - **The Transformer**, introduced in 2017, which is the architecture behind GPT. It works on text by first splitting the text into tokens and converting each token into numbers, because a model can only do arithmetic.
 
 Play with one in the browser: [A Neural Network Playground](https://playground.tensorflow.org/#activation=tanh&batchSize=10&dataset=spiral&regDataset=reg-plane&learningRate=0.03&regularizationRate=0&noise=0&networkShape=4,2,2&seed=0.16614&showTestData=false&discretize=false&percTrainData=50&x=true&y=true&xTimesY=true&xSquared=true&ySquared=true&cosX=false&sinX=true&cosY=false&sinY=true&collectStats=false&problem=classification&initZero=false&hideText=false). It describes itself this way:
@@ -259,7 +267,7 @@ GPT is a model in the same sense that we've been using the word. Its input is a 
 
 So the differences from our ice cream line are differences of scale and architecture, not of kind. Chat, reasoning, and tools are all built on top of that one trained guess at the next token.
 
-And our three takeaways still apply. More data still helps. Nobody can tell you what any individual weight means. And a model asked about something far outside its training data still hallucinates, only now it does so in fluent prose. Asking about a Ruby gem that was released after the model's training ended is like asking our line about a 125 degree day: we'll get a confident answer either way. That is also why tools and context matter so much. A web search, or a page of documentation pasted into the prompt, moves the question back inside the range of what the model has in front of it.
+And our three takeaways still apply. More data still helps. Nobody can tell you what any individual weight means. And a model asked about something far outside its training data still hallucinates, only now it does so in fluent prose. Asking about a Ruby library that was released after the model's training ended is like asking our line about a 125 degree day: we'll get a confident answer either way. That is also why tools and context matter so much. A web search, or a page of documentation pasted into the prompt, moves the question back inside the range of what the model has in front of it.
 
 ## Quiz
 
